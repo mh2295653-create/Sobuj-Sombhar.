@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সবুজ সম্ভার | Money Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <section id="loginPage" class="login-page">
+    <div class="village-scene">
+      <div class="sun"></div><div class="hill hill-a"></div><div class="hill hill-b"></div>
+      <div class="field field-a"></div><div class="field field-b"></div><div class="field field-c"></div>
+      <div class="tree tree-a"></div><div class="tree tree-b"></div>
+    </div>
+    <div class="login-card">
+      <img src="assets/logo.png" class="login-logo" onerror="this.style.display='none'" alt="সবুজ সম্ভার">
+      <h1>সবুজ সম্ভার</h1>
+      <p>সমিতি হিসাব, সদস্য, জমা ও প্রকল্প ব্যবস্থাপনা</p>
+      <form id="loginForm">
+        <label>ইউজার নাম</label>
+        <input id="loginUsername" type="text" placeholder="Nazim(01)" required>
+        <label>পাসওয়ার্ড</label>
+        <div class="password-wrap"><input id="loginPassword" type="password" placeholder="পাসওয়ার্ড লিখুন" required><button type="button" id="togglePassword" aria-label="Show password">দেখুন</button></div>
+        <button class="btn primary full" type="submit">লগইন করুন</button>
+      </form>
+      <div class="security-note">নিরাপত্তার জন্য demo admin ID/password এখানে দেখানো হয়নি। Admin login করার পর member user ID/password দেখতে পারবেন।</div>
+    </div>
+  </section>
+
+  <main id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" onerror="this.style.display='none'" alt="সবুজ সম্ভার">
+        <div><h2>সবুজ সম্ভার</h2><span id="roleBadge">Admin</span></div>
+      </div>
+      <nav>
+        <button class="nav active" data-page="dashboard">ড্যাশবোর্ড</button>
+        <button class="nav" data-page="membersPage">সদস্য তালিকা</button>
+        <button class="nav admin-only" data-page="memberFormPage">সদস্য যোগ/এডিট</button>
+        <button class="nav admin-only" data-page="addAccountPage">নাম বৃদ্ধি</button>
+        <button class="nav admin-only" data-page="settlementPage">সদস্য বাদ</button>
+        <button class="nav admin-only" data-page="depositPage">জমা গ্রহণ</button>
+        <button class="nav" data-page="projectsPage">প্রকল্প</button>
+        <button class="nav" data-page="runningProjectsPage">চলমান প্রকল্প</button>
+        <button class="nav" data-page="reportsPage">রিপোর্ট</button>
+        <button class="nav admin-only" data-page="settingsPage">সেটিংস</button>
+      </nav>
+      <button id="logoutBtn" class="btn outline full">লগআউট</button>
+    </aside>
+
+    <section class="main">
+      <header class="topbar">
+        <div><h1 id="pageTitle">ড্যাশবোর্ড</h1><p id="welcome"></p></div>
+        <div class="top-actions">
+          <button id="printBtn" class="btn soft">প্রিন্ট</button>
+          <button id="backupBtn" class="btn primary admin-only">ব্যাকআপ JSON</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="hero-panel">
+          <div>
+            <h2>সবুজ সম্ভার হিসাব ড্যাশবোর্ড</h2>
+            <p>সদস্যভিত্তিক জমা, শেষ জমা মাস, লাভ-লোকসান এবং মোট ব্যালেন্স।</p>
+          </div>
+          <div class="hero-total">
+            <span>সমিতির ব্যবহারযোগ্য মোট ফান্ড</span>
+            <strong id="societyFund">৳0</strong>
+          </div>
+        </div>
+
+        <div class="premium-gallery">
+          <div class="image-tile field-tile">
+            <div>
+              <span>Agro Vision</span>
+              <h3>কৃষি ও বিনিয়োগের স্বচ্ছ হিসাব</h3>
+            </div>
+          </div>
+          <div class="image-tile team-tile">
+            <div>
+              <span>Member Trust</span>
+              <h3>সদস্যদের সম্মিলিত অগ্রগতি</h3>
+            </div>
+          </div>
+          <div class="image-tile goal-tile">
+            <div>
+              <span>Growth Goal</span>
+              <h3>লক্ষ্যভিত্তিক প্রকল্প ব্যবস্থাপনা</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card"><span>মোট সদস্য</span><h2 id="totalMembers">0</h2><p>Active members</p></div>
+          <div class="card"><span>মোট নাম/শেয়ার</span><h2 id="totalNames">0</h2><p>Profit/loss ভাগের ভিত্তি</p></div>
+          <div class="card"><span>চলমান প্রকল্পে আটকে থাকা টাকা</span><h2 id="runningBlockedFund">৳0</h2><p>Investment + cost</p></div>
+        </div>
+
+        <div class="panel admin-only selector-panel">
+          <h3>সদস্য নির্বাচন করে বিস্তারিত দেখুন</h3>
+          <select id="dashboardMemberSelect"></select>
+        </div>
+
+        <div class="grid-two">
+          <div class="panel member-summary">
+            <h3>সদস্য বিবরণ</h3>
+            <div id="memberDetails"></div>
+          </div>
+          <div class="panel">
+            <h3>জমা বাকি</h3>
+            <div id="dueList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>পেনাল্টি সদস্য</h3>
+          <div id="penaltyList"></div>
+        </div>
+      </section>
+
+      <section id="membersPage" class="page">
+        <div class="section-head">
+          <h2>সদস্য তালিকা</h2>
+          <input id="memberSearch" class="search" placeholder="নাম/মোবাইল/ঠিকানা দিয়ে খুঁজুন">
+        </div>
+        <div class="table-wrap"><table id="membersTable"></table></div>
+      </section>
+
+      <section id="memberFormPage" class="page">
+        <div class="panel">
+          <h2 id="memberFormTitle">নতুন সদস্য যোগ করুন</h2>
+          <form id="memberForm" class="form-grid">
+            <input type="hidden" id="memberId">
+            <label>সদস্যের নাম<input id="memberName" required></label>
+            <label>ইউজার নাম<input id="memberUsername" required></label>
+            <label>পাসওয়ার্ড<input id="memberPassword" required></label>
+            <label>নাম/শেয়ার সংখ্যা<input id="shareCount" type="number" min="1" required></label>
+            <label>মাসিক জমা পরিমাণ<input id="monthlyAmount" type="number" min="1000" step="1000" required></label>
+            <label>মোবাইল নম্বর<input id="contact"></label>
+            <label class="wide">ঠিকানা<input id="address"></label>
+            <label class="wide">NID PDF/Image <input id="nidFile" type="file" accept="application/pdf,image/*"></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">সেভ করুন</button>
+              <button class="btn soft" type="button" id="resetMemberForm">নতুন ফর্ম</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Admin View: User ID & Password</h3>
+          <div class="table-wrap"><table id="credentialTable"></table></div>
+        </div>
+      </section>
+
+      <section id="depositPage" class="page">
+        <div class="panel">
+          <h2 id="depositFormTitle">জমা গ্রহণ</h2>
+          <form id="depositForm" class="form-grid">
+            <input type="hidden" id="depositId">
+            <label>সদস্য<select id="depositMember"></select></label>
+            <label>মাস<select id="depositMonth"></select></label>
+            <label>Selected Month<input id="selectedMonthText" readonly></label>
+            <label>টাকার পরিমাণ<input id="depositAmount" type="number" min="1" required></label>
+            <label>গ্রহণকারী Admin<input id="receivedBy" required></label>
+            <label class="wide">নোট<input id="depositNote"></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">জমা সেভ করুন</button>
+              <button class="btn soft" type="button" id="resetDepositForm">নতুন জমা</button>
+            </div>
+          </form>
+          <p class="hint">ভুলে extra জমা হলে নিচের table থেকে Edit করে amount/month/member পরিবর্তন করা যাবে। Same member-এর same month duplicate হবে না।</p>
+        </div>
+        <div class="panel">
+          <h3>সাম্প্রতিক জমা</h3>
+          <div class="table-wrap"><table id="depositTable"></table></div>
+        </div>
+      </section>
+
+      <section id="projectsPage" class="page">
+        <div class="panel admin-only">
+          <h2>প্রকল্প যোগ / এডিট</h2>
+          <form id="projectForm" class="form-grid">
+            <input type="hidden" id="projectId">
+            <label>তারিখ<input id="projectDate" type="date" required></label>
+            <label>প্রকল্পের নাম<input id="projectName" required></label>
+            <label>টাইপ<select id="projectType"><option value="profit">Profit</option><option value="loss">Loss</option></select></label>
+            <label>Profit/Loss Amount<input id="projectAmount" type="number" min="0" required></label>
+            <label>Investment<input id="projectInvestment" type="number" min="0" value="0"></label>
+            <label>CSV File<input id="projectCsv" type="file" accept=".csv"></label>
+            <label class="wide">Details<textarea id="projectDetails"></textarea></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">প্রকল্প সেভ করুন</button>
+              <button class="btn soft" type="button" id="resetProjectForm">নতুন ফর্ম</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>প্রকল্প তালিকা</h2>
+          <div class="table-wrap"><table id="projectsTable"></table></div>
+        </div>
+      </section>
+
+
+      <section id="runningProjectsPage" class="page">
+        <div class="panel admin-only">
+          <h2 id="runningProjectFormTitle">চলমান প্রকল্প তৈরি / এডিট</h2>
+          <form id="runningProjectForm" class="form-grid">
+            <input type="hidden" id="runningProjectId">
+            <label>প্রকল্পের নাম<input id="runningProjectName" required placeholder="যেমন: Agro Project - গরু মোটা-তাজা করণ"></label>
+            <label>শুরুর তারিখ<input id="runningProjectStartDate" type="date" required></label>
+            <label>বড়/প্রাথমিক Investment<input id="runningProjectInitialInvestment" type="number" min="0" value="0" required></label>
+            <label>প্রকল্প suggestion কে দিয়েছে<input id="runningProjectSuggestedBy" placeholder="সদস্য/ব্যক্তির নাম"></label>
+            <label>প্রকল্প কার কাছে আছে<input id="runningProjectHolder" placeholder="যার কাছে project আছে"></label>
+            <label>Status<select id="runningProjectStatus"><option value="running">চলমান</option><option value="completed">Completed</option></select></label>
+            <label class="wide">Project Details<textarea id="runningProjectDetails" placeholder="Project detail, note, cattle/farming info, expected sale info"></textarea></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">চলমান প্রকল্প সেভ করুন</button>
+              <button class="btn soft" type="button" id="resetRunningProjectForm">নতুন ফর্ম</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel admin-only">
+          <h2>চলমান প্রকল্পের খরচ যোগ করুন</h2>
+          <form id="runningExpenseForm" class="form-grid">
+            <input type="hidden" id="runningExpenseId">
+            <label>প্রকল্প<select id="expenseProjectSelect"></select></label>
+            <label>তারিখ<input id="expenseDate" type="date" required></label>
+            <label>খরচের ধরণ<input id="expenseCategory" placeholder="যেমন: খাদ্য, ঔষধ, পরিবহন, শ্রমিক" required></label>
+            <label>Amount<input id="expenseAmount" type="number" min="0" required></label>
+            <label class="wide">Note<input id="expenseNote" placeholder="খরচের বিবরণ"></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">খরচ সেভ করুন</button>
+              <button class="btn soft" type="button" id="resetExpenseForm">নতুন খরচ</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>চলমান প্রকল্প তালিকা</h2>
+          <div class="table-wrap"><table id="runningProjectsTable"></table></div>
+        </div>
+
+        <div class="panel">
+          <h2>চলমান প্রকল্প খরচ তালিকা</h2>
+          <div class="table-wrap"><table id="runningExpensesTable"></table></div>
+        </div>
+      </section>
+
+      <section id="reportsPage" class="page">
+        <div class="cards">
+          <div class="card"><span>সর্বমোট জমা</span><h2 id="reportDeposits">৳0</h2></div>
+          <div class="card"><span>নিট প্রকল্প লাভ/লস</span><h2 id="reportNet">৳0</h2></div>
+          <div class="card"><span>মোট শেয়ার/নাম</span><h2 id="reportShares">0</h2></div>
+          <div class="card"><span>মোট ফান্ড</span><h2 id="reportFund">৳0</h2></div>
+        </div>
+        <div class="panel">
+          <h2>সদস্যভিত্তিক হিসাব</h2>
+          <div class="table-wrap"><table id="reportTable"></table></div>
+        </div>
+      </section>
+
+
+      <section id="addAccountPage" class="page admin-only">
+        <div class="panel">
+          <h2>নাম বৃদ্ধি / Add More Account</h2>
+          <p class="hint">কোনো সদস্য নিজের নাম/শেয়ার বাড়াতে চাইলে এখানে member select করে কত নাম বাড়াবে দিন। System previous monthly joma due + already completed profit/loss adjustment একসাথে হিসাব করবে। Profit হলে member-কে সেই অংশ pay করতে হবে, loss হলে সেই loss adjustment বাদ যাবে। এই due-এর জন্য কোনো penalty add হবে না।</p>
+          <form id="addAccountForm" class="form-grid">
+            <label>সদস্য<select id="addAccountMember"></select></label>
+            <label>কত নাম বাড়াবে<input id="additionalShareCount" type="number" min="1" value="1" required></label>
+            <label>Effective From Month<select id="addAccountFromMonth"></select></label>
+            <label>Due Until Month<input id="addAccountUntilMonth" readonly></label>
+            <label>Previous Monthly Joma Due<input id="addAccountMonthlyDue" readonly></label>
+            <label>Previous Profit/Loss Adjustment<input id="addAccountProfitLossAdjustment" readonly></label>
+            <label>Final Payable / Adjustment<input id="addAccountDueAmount" readonly></label>
+            <label class="wide">Note<input id="addAccountNote" placeholder="যেমন: member requested 1 more name"></label>
+            <div class="wide form-actions">
+              <button class="btn primary" type="submit">নাম বৃদ্ধি সেভ করুন</button>
+              <button class="btn soft" type="button" id="calculateAddAccountBtn">হিসাব দেখুন</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>নাম বৃদ্ধি History</h2>
+          <div class="table-wrap"><table id="addAccountTable"></table></div>
+        </div>
+      </section>
+
+
+      <section id="settlementPage" class="page admin-only">
+        <div class="panel">
+          <h2>সদস্য বাদ / Settlement</h2>
+          <p class="hint">কোনো সদস্য বাদ গেলে তার হিসাব settlement হিসেবে fund থেকে বিয়োগ হবে। Settlement amount সাধারণত member balance অনুযায়ী হবে, তবে admin প্রয়োজনে edit করতে পারবে।</p>
+          <form id="settlementForm" class="form-grid">
+            <label>সদস্য<select id="settlementMember"></select></label>
+            <label>Settlement Amount<input id="settlementAmount" type="number" min="0" required></label>
+            <label>তারিখ<input id="settlementDate" type="date" required></label>
+            <label>Status<select id="settlementStatus"><option value="paid">Paid/Removed</option><option value="pending">Pending</option></select></label>
+            <label class="wide">Note<input id="settlementNote" placeholder="কেন বাদ যাচ্ছে বা settlement note"></label>
+            <div class="wide"><button class="btn danger" type="submit">Settlement করে Member Remove করুন</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Settlement History</h2>
+          <div class="table-wrap"><table id="settlementTable"></table></div>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="page">
+        <div class="panel">
+          <h2>সেটিংস</h2>
+          <form id="settingsForm" class="form-grid">
+            <label>প্রতি নাম মাসিক জমা<input id="setMonthly" type="number" step="1000"></label>
+            <label>ডিউ তারিখ<input id="setDueDay" type="number" min="1" max="31"></label>
+            <label>প্রতিদিন পেনাল্টি<input id="setPenalty" type="number" min="0"></label>
+            <label>Future Month Limit Year<input id="setFutureYear" type="number" min="1" max="50"></label>
+            <div class="wide"><button class="btn primary" type="submit">সেটিংস সেভ করুন</button></div>
+          </form>
+        </div>
+        <div class="panel danger-zone">
+          <h2>Reset Demo Data</h2>
+          <p>ভুল হলে initial data restore করতে পারবেন।</p>
+          <button id="resetDataBtn" class="btn danger">Initial Data Restore</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="securityFooter" class="security-footer hidden">
+    <span>Local secure session active</span>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
